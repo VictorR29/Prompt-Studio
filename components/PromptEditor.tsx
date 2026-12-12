@@ -450,25 +450,35 @@ export const PromptEditor: React.FC<PromptEditorProps> = ({ initialPrompt, onSav
             const allImages = [...currentImages, ...newImagesData];
             console.log(`[handleImageUpload] Setting images for ${mode}:`, allImages.length, 'images');
             setImagesByModule(prev => ({ ...prev, [mode]: allImages }));
-            await analyzeImagesForModule(mode, allImages);
+
+            // Only auto-analyze when the fragment is empty. If the user already has
+            // text (AI-generated or manually edited), do not overwrite it silently.
+            if (!fragments[mode]?.trim()) {
+                await analyzeImagesForModule(mode, allImages);
+            } else {
+                addToast('Imágenes actualizadas. Usá "Re-analizar imágenes" para regenerar el fragmento.', 'warning');
+            }
 
         } catch (err) {
             const msg = err instanceof Error ? err.message : String(err);
             console.error('[handleImageUpload] Error:', msg);
             addToast(`Error al procesar imágenes: ${msg}`, 'error');
         }
-    }, [imagesByModule, analyzeImagesForModule, addToast]);
+    }, [imagesByModule, fragments, analyzeImagesForModule, addToast]);
     
-    const handleImageRemoveForModule = useCallback(async (mode: ExtractionMode, indexToRemove: number) => {
-        const currentImages = imagesByModule[mode] || [];
-        const updatedImages = currentImages.filter((_, index) => index !== indexToRemove);
-        setImagesByModule(prev => ({ ...prev, [mode]: updatedImages }));
+    const handleImageRemoveForModule = useCallback((mode: ExtractionMode, indexToRemove: number) => {
+        // Removing a reference must not re-run analysis nor clear the fragment:
+        // that would overwrite text the user may have written or edited.
+        setImagesByModule(prev => ({
+            ...prev,
+            [mode]: (prev[mode] || []).filter((_, index) => index !== indexToRemove)
+        }));
+    }, []);
 
-        if (updatedImages.length > 0) {
-            await analyzeImagesForModule(mode, updatedImages);
-        } else {
-            handleFragmentChange(mode, '');
-        }
+    const handleReanalyzeForModule = useCallback((mode: ExtractionMode) => {
+        const images = imagesByModule[mode] || [];
+        if (images.length === 0) return;
+        void analyzeImagesForModule(mode, images);
     }, [imagesByModule, analyzeImagesForModule]);
     
     const handleOpenGalleryForModule = (mode: ExtractionMode) => {
@@ -927,6 +937,7 @@ export const PromptEditor: React.FC<PromptEditorProps> = ({ initialPrompt, onSav
                                     onChange={handleFragmentChange}
                                     onImageUpload={handleImageUploadForModule}
                                     onImageRemove={handleImageRemoveForModule}
+                                    onReanalyze={handleReanalyzeForModule}
                                     onSavePrompt={onSavePrompt}
                                     savedPrompts={savedPrompts}
                                     onOpenGallery={handleOpenGalleryForModule}
@@ -961,6 +972,7 @@ export const PromptEditor: React.FC<PromptEditorProps> = ({ initialPrompt, onSav
                                     onChange={handleFragmentChange}
                                     onImageUpload={handleImageUploadForModule}
                                     onImageRemove={handleImageRemoveForModule}
+                                    onReanalyze={handleReanalyzeForModule}
                                     onSavePrompt={onSavePrompt}
                                     savedPrompts={savedPrompts}
                                     onOpenGallery={handleOpenGalleryForModule}

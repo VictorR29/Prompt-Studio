@@ -22,6 +22,7 @@ interface PromptModuleProps {
     onChange: (mode: ExtractionMode, value: string) => void;
     onImageUpload: (mode: ExtractionMode, files: File[]) => void;
     onImageRemove: (mode: ExtractionMode, index: number) => void;
+    onReanalyze: (mode: ExtractionMode) => void;
     onSavePrompt: (prompt: SavedPrompt) => void;
     savedPrompts: SavedPrompt[];
     onOpenGallery: (mode: ExtractionMode) => void;
@@ -55,6 +56,7 @@ export const PromptModule: React.FC<PromptModuleProps> = ({
     onChange,
     onImageUpload,
     onImageRemove,
+    onReanalyze,
     onSavePrompt, 
     onOpenGallery,
     onOptimize,
@@ -281,6 +283,18 @@ export const PromptModule: React.FC<PromptModuleProps> = ({
                             </button>
                         </div>
                     ))}
+                    {!isAnalyzingImages && (
+                        <button
+                            onClick={() => onReanalyze(mode)}
+                            title="Re-analizar imágenes (regenera el fragmento)"
+                            aria-label="Re-analizar imágenes"
+                            className="w-12 h-12 flex items-center justify-center rounded-md border border-dashed border-teal-500/40 text-teal-400 hover:bg-teal-500/10 transition-colors"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="w-5 h-5" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 0 0 4.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 0 1-15.357-2m15.357 2H15" />
+                            </svg>
+                        </button>
+                    )}
                 </div>
             )}
 
