@@ -179,7 +179,25 @@ export const generateAndModularizePrompt = async (input: { idea: string, style: 
         model: 'gemini-3-flash-preview',
         contents: { role: "user", parts },
         config: {
-            systemInstruction: "You are an AI prompt engineer. Generate a detailed image generation prompt based on the user's idea and style, then break it into modular components: subject, style, scene, color, composition (framing, angle, lighting, depth of field), pose, expression, outfit, and objects. Return a JSON object with each component as a key.",
+            systemInstruction: `You are an AI prompt engineer. Generate a detailed image generation prompt based on the user's idea and style, then break it into modular components.
+
+MODULES:
+- subject: the entity/entities and their defining visual traits.
+- style: artistic medium, rendering, texture, and artistic direction.
+- scene: environment, location, time of day, and light sources.
+- color: palette, saturation, contrast, and light temperature.
+- composition: framing, camera angle, lens, depth of field, and lighting design.
+- pose: body positioning and dynamics.
+- expression: facial micro-details and emotion.
+- outfit: garments, layers, materials, and accessories.
+- object: a single prominent prop or item (singular key: "object").
+- negative: a short, idea-specific list of visual defects to avoid (e.g., "extra fingers, warped text, duplicate limbs"). Do not use generic boilerplate; return an empty string when nothing specific applies.
+
+REFERENCE IMAGES:
+- If reference images are provided, extract their visual traits (appearance, palette, materials, style) and adapt them to the user's idea and instructions.
+- The user's text defines intent and must take precedence; images inform appearance only.
+
+Return a JSON object with exactly these keys: subject, style, pose, expression, outfit, object, scene, composition, color, negative.`,
             ...defaultModelConfig('extraction'),
             responseMimeType: "application/json",
             responseSchema: {

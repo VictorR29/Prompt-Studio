@@ -2,13 +2,10 @@
 import { Type } from "@google/genai";
 import { getAiClient, trackApiRequest, defaultModelConfig, trackApiCall } from "./config";
 
-export const generateFeatureMetadata = async (mode: string, prompt: string, images?: { imageBase64: string, mimeType: string }[]) => {
+export const generateFeatureMetadata = async (mode: string, prompt: string) => {
     trackApiRequest();
     const ai = getAiClient();
     const parts: any[] = [{ text: `Generate metadata for this ${mode} prompt: "${prompt}".` }];
-    if (images) {
-        parts.unshift(...images.map(img => ({ inlineData: { data: img.imageBase64, mimeType: img.mimeType } })));
-    }
 
     const _start = performance.now();
     const response = await ai.models.generateContent({
@@ -77,10 +74,10 @@ export const generateIdeasForStyle = async (stylePrompt: string): Promise<string
     }
 };
 
-export const generateStructuredPromptMetadata = async (prompt: string, image?: { imageBase64: string, mimeType: string }) => {
-    return generateFeatureMetadata('structured', prompt, image ? [image] : undefined);
+export const generateStructuredPromptMetadata = async (prompt: string) => {
+    return generateFeatureMetadata('structured', prompt);
 };
 
-export const generateMasterPromptMetadata = async (prompt: string, images?: { imageBase64: string, mimeType: string }[]) => {
-    return generateFeatureMetadata('master', prompt, images);
+export const generateMasterPromptMetadata = async (prompt: string) => {
+    return generateFeatureMetadata('master', prompt);
 };

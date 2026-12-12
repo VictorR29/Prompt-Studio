@@ -259,7 +259,7 @@ export const Playground: React.FC<PlaygroundProps> = ({ initialPrompt, savedProm
             }
 
             setGlobalLoader({ active: true, message: 'Generando metadatos...' });
-            const metadata = await generateMasterPromptMetadata(currentPromptText, []);
+            const metadata = await generateMasterPromptMetadata(currentPromptText);
              const newPrompt: SavedPrompt = {
                 id: Date.now().toString(),
                 type: 'master',

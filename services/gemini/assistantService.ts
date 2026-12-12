@@ -1,6 +1,7 @@
 
 import { Type } from "@google/genai";
 import { getAiClient, trackApiRequest, defaultModelConfig, trackApiCall } from "./config";
+import { getModeSpecificInstructions } from "./prompts/definitions";
 import { AssistantResponse } from "../../types";
 
 const CREATIVE_ASSISTANT_SYSTEM_INSTRUCTION = `You are an AI creative assistant inside a prompt builder application.
@@ -65,6 +66,7 @@ export const generateHybridFragment = async (targetMode: string, inputs: any[], 
     const ai = getAiClient();
 
     const hasUserInstructions = feedback?.trim().length > 0;
+    const modeScope = getModeSpecificInstructions(targetMode);
 
     const systemInstruction = `ACT AS: Expert AI Visual Prompt Engineer.
 TASK: Analyze ALL provided reference images thoroughly and synthesize a single, cohesive, high-density description for the "${targetMode}" module.
@@ -76,6 +78,10 @@ The user may refer to inputs as Ref 1, Ref 2, Ref 3 — these correspond to [Inp
 The user has specified what elements to take from each reference image. Follow their instructions precisely when selecting which visual features from each image to include in the final output.`
         : `BLEND ALL IMAGES: Extract the most prominent visual features from EVERY provided image and merge them into one unified description. The result should be a coherent blend of all inputs — not a list or comparison.`
 }
+
+MODULE SCOPE (target: "${targetMode}"):
+${modeScope}
+Respect this scope strictly: do not introduce visual elements the scope tells you to IGNORE.
 
 STRICT OUTPUT RULES:
 1. Return ONLY the raw prompt text.

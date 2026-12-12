@@ -109,8 +109,7 @@ const ExtractorView: React.FC<ExtractorViewProps> = ({ addToast, setGlobalLoader
       }
 
       setGlobalLoader({ active: true, message: 'Generando metadatos con IA...' });
-      const imagePayload = images.map(img => ({ imageBase64: img.base64, mimeType: img.mimeType }));
-      const metadata = await generateFeatureMetadata(extractionMode, prompt, imagePayload);
+      const metadata = await generateFeatureMetadata(extractionMode, prompt);
 
       const newPrompt: SavedPrompt = {
         id: Date.now().toString(),

@@ -3,68 +3,61 @@
  * Prompts de sistema y definiciones constantes para los modelos de Gemini.
  */
 
-export const IMAGE_ANALYSIS_PROMPT = (mode: string) => {
-    let specificInstructions = "";
-
+export const getModeSpecificInstructions = (mode: string): string => {
     switch (mode) {
         case 'subject':
-            specificInstructions = `CRITICAL FOR 'subject' MODE:
+            return `CRITICAL FOR 'subject' MODE:
             - DETAILED VISUALS: Describe physical traits (age, race, skin texture, body build), hair (style, color), and distinctive features (scars, tattoos, makeup).
             - ESSENTIAL CONTEXT: Include immediate context if it defines the subject (e.g., 'holding a glowing staff', 'sitting on a throne').
             - MULTIPLE IMAGES: If multiple images are provided, describe EACH subject individually in the prompt (e.g., 'a young boy with brown hair and a young girl with pigtails'). Do NOT fuse them into a single entity.
             - GOAL: Provide enough detail to replicate the exact character identity.
             - IGNORE: Art style, camera settings, or background scenery.`;
-            break;
         case 'style':
-            specificInstructions = `CRITICAL FOR 'style' MODE:
+            return `CRITICAL FOR 'style' MODE:
             - VISUAL DNA: Extract the medium (oil painting, 3D render, polaroid), rendering engine (Unreal 5, Octane), texture quality (film grain, brushwork), and artistic school.
             - LIGHTING & ATMOSPHERE: Describe the specific lighting mood (volumetric, noir, studio softbox) and color grading style.
             - MULTIPLE IMAGES: If multiple images are provided, synthesize the common visual thread across ALL images into a single style description. Do NOT describe each image separately.
             - IGNORE: The actual subject matter or scene content.`;
-            break;
         case 'pose':
-            specificInstructions = `CRITICAL FOR 'pose' MODE:
+            return `CRITICAL FOR 'pose' MODE:
             - ANATOMY: Describe exact limb positioning, hand gestures, head tilt, and spine curvature.
             - DYNAMICS: Capture the action energy (floating, sprinting, slouching) and camera perspective relative to the body (profile, foreshortened).
             - IGNORE: Character identity, outfit details, or background.`;
-            break;
         case 'expression':
-            specificInstructions = `CRITICAL FOR 'expression' MODE:
+            return `CRITICAL FOR 'expression' MODE:
             - MICRO-DETAILS: Describe the exact state of eyebrows, eyes (gaze direction, openness), mouth, and muscle tension.
             - EMOTION: Capture the nuanced emotion (e.g., 'subtle disdain', 'manic joy') rather than just 'happy'.
             - IGNORE: Identity, style, or general body pose.`;
-            break;
         case 'outfit':
-            specificInstructions = `CRITICAL FOR 'outfit' MODE:
+            return `CRITICAL FOR 'outfit' MODE:
             - MATERIALITY: Describe fabric textures (silk, matte leather, distressed denim), heavy elements (armor, metal), and fit.
             - LAYERS: List garments from inner to outer, including specific accessories (belts, jewelry).
             - IGNORE: The person wearing it, pose, or background.`;
-            break;
         case 'object':
-            specificInstructions = `CRITICAL FOR 'object' MODE:
+            return `CRITICAL FOR 'object' MODE:
             - STRUCTURE: Describe the object's shape, material properties, wear and tear, and mechanical details.
             - IGNORE: The background or the person holding it (focus strictly on the item).`;
-            break;
         case 'scene':
-            specificInstructions = `CRITICAL FOR 'scene' MODE:
+            return `CRITICAL FOR 'scene' MODE:
             - WORLD BUILDING: Describe architecture, vegetation, terrain, weather, time of day, and lighting sources.
             - DEPTH: Detail the foreground, midground, and background elements.
             - IGNORE: The main character/subject in the foreground.`;
-            break;
         case 'composition':
-            specificInstructions = `CRITICAL FOR 'composition' MODE:
+            return `CRITICAL FOR 'composition' MODE:
             - CAMERA SPECS: Identify shot type (macro, wide-angle), lens characteristics (fisheye, telephoto), depth of field (bokeh), framing rules, and angle.
             - IGNORE: The actual subject content or style.`;
-            break;
         case 'color':
-            specificInstructions = `CRITICAL FOR 'color' MODE:
+            return `CRITICAL FOR 'color' MODE:
             - PALETTE: List dominant colors, accent tones, and lighting temperature (warm/cool).
             - VALUES: Describe saturation levels and contrast (high-key, low-key, faded).
             - IGNORE: Shapes or specific objects.`;
-            break;
         default:
-            specificInstructions = `Focus EXCLUSIVELY on the '${mode}' aspect. Describe it with high fidelity to replicate the image.`;
+            return `Focus EXCLUSIVELY on the '${mode}' aspect. Describe it with high fidelity to replicate the image.`;
     }
+};
+
+export const IMAGE_ANALYSIS_PROMPT = (mode: string) => {
+    const specificInstructions = getModeSpecificInstructions(mode);
 
     return `Analyze the provided images to generate a High-Fidelity text-to-image prompt fragment for the '${mode}' aspect.
 
